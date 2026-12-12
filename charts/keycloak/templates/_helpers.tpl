@@ -60,3 +60,10 @@ Create the name of the service account to use
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}
 {{- end }}
+
+{{/*
+Resolve active Secret name
+*/}}
+{{- define "keycloak.secretName" -}}
+{{- .Values.existingSecret | default "db-credentials" -}}
+{{- end }}

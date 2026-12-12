@@ -1,8 +1,10 @@
 {{- if .Values.traefik.enabled -}}
+{{- $namespace := .Values.traefik.namespace | default .Values.namespace | default .Release.Namespace -}}
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
   name: {{ include "homelab-onboarding.fullname" . }}
+  namespace: {{ $namespace }}
   labels:
     {{- include "homelab-onboarding.labels" . | nindent 4 }}
 spec:
@@ -13,7 +15,9 @@ spec:
     - match: {{ .match | default (printf "Host(`%s`)" $.Values.host) | quote }}
       kind: {{ .kind | default "Rule" }}
       services:
-        - name: {{ include "homelab-onboarding.fullname" $ }}
+        - kind: Service
+          name: {{ include "homelab-onboarding.fullname" $ }}
+          namespace: {{ $namespace }}
           port: 80
           passHostHeader: true
       {{- if .middlewares }}

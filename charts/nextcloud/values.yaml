@@ -15,13 +15,21 @@ imagePullSecrets:
 nameOverride: ""
 fullnameOverride: ""
 
+# Existing Kubernetes Secret configuration (e.g., managed by Bitwarden sm-operator).
+# When existingSecret is set, MYSQL_PASSWORD is sourced from the referenced Secret
+# via secretKeyRef across the Deployment and CronJobs.
+existingSecret: ""
+existingSecretKeys:
+  mysqlPassword: "mysql-password"
+
 environment:
   PUID: "1000"
   PGID: "1000"
   TZ: "Europe/Bucharest"
   MYSQL_DATABASE: "nextcloud"
   MYSQL_USER: "nextcloud"
-  MYSQL_PASSWORD: "nextcloud"
+  # Legacy fallback (ignored when existingSecret is set)
+  MYSQL_PASSWORD: ""
   MYSQL_HOST: "mysql"
   REDIS_HOST: "redis"
   PHP_UPLOAD_LIMIT: 512M

@@ -186,9 +186,20 @@ lifecycleHooks: |
 #        - -c
 #        - ls
 
+# Existing Kubernetes Secret configuration (e.g., managed by Bitwarden sm-operator).
+# When existingSecret is set, the chart will NOT create the db-credentials Secret
+# and will source credentials exclusively from the referenced Secret.
+existingSecret: ""
+existingSecretKeys:
+  dbPassword: "dbpassword"
+  adminUser: "kcuser"
+  adminPassword: "kcpass"
+
 database:
   name: keycloak
   user: keycloak
+  # Legacy fallback (only used when existingSecret is empty)
+  password: ""
   db: mysql
   url: "jdbc:mysql://mysql:3306/keycloak"
 
@@ -199,5 +210,7 @@ keycloak:
   proxy: edge
   realm: master
   admin-user: admin
+  # Legacy fallback (only used when existingSecret is empty)
+  admin-password: ""
   metrics: 'true'
   healthcheck: 'true'

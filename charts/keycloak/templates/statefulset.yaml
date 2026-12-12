@@ -50,18 +50,22 @@ spec:
             - name: KC_DB_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: db-credentials
-                  key: dbpassword
+                  name: {{ include "keycloak.secretName" . }}
+                  key: {{ if .Values.existingSecret }}{{ (.Values.existingSecretKeys).dbPassword | default "dbpassword" }}{{ else }}dbpassword{{ end }}
             - name: KEYCLOAK_ADMIN
+              {{- if and .Values.existingSecret (empty (.Values.existingSecretKeys).adminUser) }}
+              value: {{ (index .Values.keycloak "admin-user" | default .Values.keycloak.adminUser | default "admin") | quote }}
+              {{- else }}
               valueFrom:
                 secretKeyRef:
-                  name: db-credentials
-                  key: kcuser
+                  name: {{ include "keycloak.secretName" . }}
+                  key: {{ if .Values.existingSecret }}{{ (.Values.existingSecretKeys).adminUser | default "kcuser" }}{{ else }}kcuser{{ end }}
+              {{- end }}
             - name: KEYCLOAK_ADMIN_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: db-credentials
-                  key: kcpass
+                  name: {{ include "keycloak.secretName" . }}
+                  key: {{ if .Values.existingSecret }}{{ (.Values.existingSecretKeys).adminPassword | default "kcpass" }}{{ else }}kcpass{{ end }}
             - name: KC_PROXY
               value: {{ .Values.keycloak.proxy | quote  }}
             - name: KC_HTTP_ENABLED

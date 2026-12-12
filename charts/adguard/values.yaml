@@ -7,6 +7,9 @@ image:
 
 timezone: 'Europe/Bucharest'
 
+domain: adguard.drewspace.ro
+setupDomain: adguard-setup.drewlocal.ro
+
 persistence:
   storageClass: "nfs"
   volumes:

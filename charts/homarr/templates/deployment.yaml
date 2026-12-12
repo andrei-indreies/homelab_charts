@@ -25,13 +25,27 @@ spec:
             - name: TZ
               value: "{{ .Values.env.timezone }}"
             - name: SECRET_ENCRYPTION_KEY
+              {{- if .Values.existingSecret }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.existingSecret | quote }}
+                  key: {{ (.Values.existingSecretKeys).encryptionKey | default "encryption-key" | quote }}
+              {{- else }}
               value: "{{ .Values.env.encryptionkey }}"
+              {{- end }}
             - name: AUTH_PROVIDERS
               value: "{{ .Values.env.AUTH_PROVIDERS }}"
             - name: AUTH_OIDC_ISSUER
               value: "{{ .Values.env.AUTH_OIDC_ISSUER }}"
             - name: AUTH_OIDC_CLIENT_SECRET
+              {{- if .Values.existingSecret }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.existingSecret | quote }}
+                  key: {{ (.Values.existingSecretKeys).oidcClientSecret | default "oidc-client-secret" | quote }}
+              {{- else }}
               value: "{{ .Values.env.AUTH_OIDC_CLIENT_SECRET }}"
+              {{- end }}
             - name: AUTH_OIDC_CLIENT_ID
               value: "{{ .Values.env.AUTH_OIDC_CLIENT_ID }}"
             - name: AUTH_OIDC_CLIENT_NAME

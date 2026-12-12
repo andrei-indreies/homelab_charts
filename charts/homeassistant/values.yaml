@@ -166,11 +166,29 @@ mosquitto:
     port: 1883
     targetPort: 1883
 
+  ingress:
+    externalConnection: false
+    match: "HostSNI(`*`)"
+
   hostNetwork: false
+
+  # Existing Kubernetes Secret configuration (e.g., managed by Bitwarden sm-operator).
+  # When set, the chart does NOT create the mosquitto-passwords Secret and does NOT
+  # render plaintext passwords into the zigbee2mqtt-config ConfigMap. Instead:
+  #   - Mosquitto's initContainer builds and hashes /mosquitto/config/password.txt from
+  #     the mounted Secret keys at pod startup.
+  #   - Zigbee2MQTT's initContainer injects the first user's password from the Secret
+  #     into a runtime configuration.yaml on an emptyDir volume.
+  existingSecret: ""
+  # Default key in existingSecret for user password when users[*].passwordKey is unset
+  existingSecretPasswordKey: "mqtt-password"
 
   users:
     - username: admin
-      password: MyStrongPassword123
+      # Legacy fallback (ignored when mosquitto.existingSecret is set)
+      password: ""
+      # Optional per-user key override in existingSecret (defaults to mosquitto.existingSecretPasswordKey)
+      passwordKey: ""
 
   podAnnotations: {}
   podSecurityContext: {}

@@ -16,6 +16,21 @@ fullnameOverride: ""
 domain: drewspace.ro
 
 # =============================================================================
+# Secrets — External Kubernetes Secret support (e.g., Bitwarden sm-operator)
+# =============================================================================
+# -- (string) Name of an existing Kubernetes Secret containing sensitive credentials.
+#    When set, the chart will NOT create its own Secret and will mount credentials
+#    exclusively from this Secret.
+existingSecret: ""
+existingSecretKeys:
+  # -- (string) Key in existingSecret for Headscale OIDC client secret.
+  oidcClientSecret: "oidc-client-secret"
+  # -- (string) Key in existingSecret for Headplane's Headscale API key.
+  headplaneApiKey: "headplane-api-key"
+  # -- (string) Key in existingSecret for PostgreSQL connection DSN (only used when headscale.database.type=postgres).
+  postgresConnectionString: "postgres-connection-string"
+
+# =============================================================================
 # Headscale — VPN control plane server
 # =============================================================================
 headscale:
@@ -303,8 +318,6 @@ headplane:
   # Headplane config.yaml fields
   # ---------------------------------------------------------------------------
   config:
-    # -- (string) 32-character cookie encryption secret. Auto-generated if empty. Stored in Secret.
-    cookieSecret: ""
     # -- (bool) Mark cookies as Secure (requires HTTPS). Default: true.
     cookieSecure: true
     # -- (int) Session cookie max age in seconds. Default: 86400 (1 day).

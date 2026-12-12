@@ -1,4 +1,5 @@
 replicaCount: 1
+namespace: ""
 
 image:
   backend:
@@ -31,6 +32,7 @@ ingress:
 
 traefik:
   enabled: false
+  namespace: "" # Defaults to top-level namespace or Release.Namespace if empty
   entryPoints:
     - websecure
   routes:
@@ -40,11 +42,22 @@ traefik:
   tls:
     certResolver: letsencrypt
 
+# Existing Kubernetes Secret configuration (e.g., managed by Bitwarden sm-operator).
+# When existingSecret is set, the chart will NOT create a Secret and will source
+# sensitive credentials exclusively from the referenced Secret via secretKeyRef.
+existingSecret: ""
+existingSecretKeys:
+  ldapBindPassword: "LDAP_BIND_PASSWORD"
+  dbPassword: "DB_PASSWORD"
+  jwtSecret: "JWT_SECRET"
+  smtpPassword: "SMTP_PASS"
+
 config:
   ldap:
     url: "ldap://ldap-service:389"
     bindDn: "cn=admin,dc=example,dc=com"
-    bindPassword: "admin"
+    # Legacy fallback (ignored when existingSecret is set)
+    bindPassword: ""
     userBaseDn: "ou=users,dc=example,dc=com"
     groupBaseDn: "ou=groups,dc=example,dc=com"
     defaultUserGroup: "users"
@@ -53,10 +66,12 @@ config:
     host: "mariadb-service"
     port: 3306
     username: "drewspace"
-    password: "password"
+    # Legacy fallback (ignored when existingSecret is set)
+    password: ""
     database: "drewspace"
   jwt:
-    secret: "change-me-to-a-random-secret"
+    # Legacy fallback (ignored when existingSecret is set)
+    secret: ""
   admin:
     usernames: "admin"
   smtp:
@@ -64,6 +79,7 @@ config:
     port: 465
     secure: true
     user: ""
+    # Legacy fallback (ignored when existingSecret is set)
     pass: ""
     from: ""
   uptimeKuma:

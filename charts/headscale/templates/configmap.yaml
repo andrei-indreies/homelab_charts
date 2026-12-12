@@ -84,7 +84,7 @@ data:
       only_start_if_oidc_is_available: {{ .Values.headscale.config.oidc.onlyStartIfAvailable }}
       issuer: {{ .Values.headscale.config.oidc.issuer | quote }}
       client_id: {{ .Values.headscale.config.oidc.clientId | quote }}
-      {{- if .Values.headscale.config.oidc.clientSecret }}
+      {{- if include "headscale.hasOidcSecret" . }}
       client_secret_path: /etc/headscale/secrets/oidc-client-secret
       {{- end }}
       scope:
@@ -109,7 +109,7 @@ data:
       host: "0.0.0.0"
       port: {{ .Values.headplane.service.port }}
       base_url: {{ .Values.headplane.config.baseUrl | default (printf "https://headscale.%s" .Values.domain) | quote }}
-      cookie_secret_path: /etc/headplane/secrets/cookie-secret
+      cookie_secret_path: /etc/headplane/cookie/cookie-secret
       cookie_secure: {{ .Values.headplane.config.cookieSecure }}
       cookie_max_age: {{ .Values.headplane.config.cookieMaxAge }}
       data_path: {{ .Values.headplane.config.dataPath }}
@@ -121,7 +121,7 @@ data:
       {{- end }}
       config_path: /etc/headscale/config.yaml
       config_strict: {{ .Values.headplane.config.configStrict }}
-      {{- if .Values.headplane.config.apiKey }}
+      {{- if include "headplane.hasApiKey" . }}
       api_key_path: /etc/headplane/secrets/api-key
       {{- end }}
 

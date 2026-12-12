@@ -8,7 +8,7 @@ spec:
     - websecure
   routes:
     - kind: Rule
-      match: Host(`adguard.drewspace.ro`)
+      match: Host(`{{ .Values.domain }}`)
       middlewares:
         - name: keycloak-auth-admin
           namespace: main
@@ -19,7 +19,7 @@ spec:
           passHostHeader: true
           port: 80
     - kind: Rule
-      match: Host(`adguard-setup.drewlocal.ro`)
+      match: Host(`{{ .Values.setupDomain }}`)
       services:
         - kind: Service
           name: adguard-web

@@ -49,3 +49,10 @@ Selector labels
 app.kubernetes.io/name: {{ include "homelab-onboarding.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
+
+{{/*
+Resolve the Secret name (existingSecret if provided, otherwise chart-managed Secret)
+*/}}
+{{- define "homelab-onboarding.secretName" -}}
+{{- .Values.existingSecret | default (printf "%s-secrets" (include "homelab-onboarding.fullname" .)) -}}
+{{- end }}

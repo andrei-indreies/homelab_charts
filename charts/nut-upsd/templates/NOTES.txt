@@ -1,6 +1,9 @@
 # templates/notes.txt
 
-{{- if .Values.secret.enabled }}
+{{- if .Values.existingSecret }}
+**Secret Information**
+Using existing Kubernetes Secret `{{ include "nut-upsd.secretName" . }}` (key: `{{ include "nut-upsd.apiPasswordKey" . }}`).
+{{- else if .Values.secret.enabled }}
 **Secret Information**
 A secret named `{{ include "nut-upsd.secretName" . }}` has been created in the cluster with the API password. You can access this secret using:
 

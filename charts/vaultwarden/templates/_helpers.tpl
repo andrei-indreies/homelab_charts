@@ -60,3 +60,17 @@ Create the name of the service account to use
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}
 {{- end }}
+
+{{/*
+Resolve existingSecret name if configured
+*/}}
+{{- define "vaultwarden.existingSecret" -}}
+{{- .Values.existingSecret | default ((.Values.secrets).existingSecret | default "") -}}
+{{- end }}
+
+{{/*
+Resolve active Secret name
+*/}}
+{{- define "vaultwarden.secretName" -}}
+{{- (include "vaultwarden.existingSecret" .) | default "vaultwarden-secrets" -}}
+{{- end }}

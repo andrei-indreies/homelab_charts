@@ -7,11 +7,21 @@ image:
 
 domain: drewspace.ro
 
+# Existing Kubernetes Secret configuration (e.g., managed by Bitwarden sm-operator).
+# When existingSecret is set, SECRET_ENCRYPTION_KEY and AUTH_OIDC_CLIENT_SECRET
+# are sourced from the referenced Secret via secretKeyRef.
+existingSecret: ""
+existingSecretKeys:
+  encryptionKey: "encryption-key"
+  oidcClientSecret: "oidc-client-secret"
+
 env:
   timezone: 'Europe/Bucharest'
-  encryptionkey: "" #please fill
+  # Legacy fallback (ignored when existingSecret is set)
+  encryptionkey: ""
   AUTH_PROVIDERS: oidc
   AUTH_OIDC_ISSUER: https://keycloak.drewspace.ro/realms/master/.well-known/openid-configuration
+  # Legacy fallback (ignored when existingSecret is set)
   AUTH_OIDC_CLIENT_SECRET: ""
   AUTH_OIDC_CLIENT_ID: homarr
   AUTH_OIDC_CLIENT_NAME: drewspace

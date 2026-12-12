@@ -28,7 +28,14 @@ spec:
                 - name: MYSQL_USER
                   value: "{{ .Values.environment.MYSQL_USER }}"
                 - name: MYSQL_PASSWORD
+                  {{- if .Values.existingSecret }}
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ .Values.existingSecret | quote }}
+                      key: {{ (.Values.existingSecretKeys).mysqlPassword | default "mysql-password" | quote }}
+                  {{- else }}
                   value: "{{ .Values.environment.MYSQL_PASSWORD }}"
+                  {{- end }}
                 - name: MYSQL_HOST
                   value: "{{ .Values.environment.MYSQL_HOST }}"
                 - name: REDIS_HOST

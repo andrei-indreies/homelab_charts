@@ -34,8 +34,27 @@ spec:
           envFrom:
             - configMapRef:
                 name: {{ include "homelab-onboarding.fullname" . }}-config
-            - secretRef:
-                name: {{ include "homelab-onboarding.fullname" . }}-secrets
+          env:
+            - name: LDAP_BIND_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "homelab-onboarding.secretName" . }}
+                  key: {{ if .Values.existingSecret }}{{ (.Values.existingSecretKeys).ldapBindPassword | default "LDAP_BIND_PASSWORD" }}{{ else }}LDAP_BIND_PASSWORD{{ end }}
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "homelab-onboarding.secretName" . }}
+                  key: {{ if .Values.existingSecret }}{{ (.Values.existingSecretKeys).dbPassword | default "DB_PASSWORD" }}{{ else }}DB_PASSWORD{{ end }}
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "homelab-onboarding.secretName" . }}
+                  key: {{ if .Values.existingSecret }}{{ (.Values.existingSecretKeys).jwtSecret | default "JWT_SECRET" }}{{ else }}JWT_SECRET{{ end }}
+            - name: SMTP_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "homelab-onboarding.secretName" . }}
+                  key: {{ if .Values.existingSecret }}{{ (.Values.existingSecretKeys).smtpPassword | default "SMTP_PASS" }}{{ else }}SMTP_PASS{{ end }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
         - name: frontend

@@ -15,7 +15,9 @@ spec:
     metadata:
       annotations:
         checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        {{- if not .Values.existingSecret }}
         checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
+        {{- end }}
         {{- with .Values.headplane.podAnnotations }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
@@ -34,6 +36,30 @@ spec:
       {{- end }}
       securityContext:
         {{- toYaml .Values.headplane.podSecurityContext | nindent 8 }}
+      initContainers:
+        - name: init-cookie-secret
+          image: busybox:1.37
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            {{- toYaml .Values.headplane.securityContext | nindent 12 }}
+          command:
+            - sh
+            - -c
+            - |
+              if [ ! -s /etc/headplane/cookie/cookie-secret ]; then
+                od -An -tx1 -N16 /dev/urandom | tr -d ' \n' > /etc/headplane/cookie/cookie-secret
+                chmod 0600 /etc/headplane/cookie/cookie-secret
+              fi
+          volumeMounts:
+            - name: cookie-secret
+              mountPath: /etc/headplane/cookie
+          resources:
+            requests:
+              cpu: "10m"
+              memory: "16Mi"
+            limits:
+              cpu: "50m"
+              memory: "32Mi"
       containers:
         - name: headplane
           securityContext:
@@ -66,10 +92,9 @@ spec:
             - name: tmp
               mountPath: /tmp
             - name: cookie-secret
-              mountPath: /etc/headplane/secrets/cookie-secret
-              subPath: headplane-cookie-secret
+              mountPath: /etc/headplane/cookie
               readOnly: true
-            {{- if .Values.headplane.config.apiKey }}
+            {{- if include "headplane.hasApiKey" . }}
             - name: api-key
               mountPath: /etc/headplane/secrets/api-key
               subPath: headplane-api-key
@@ -93,17 +118,13 @@ spec:
         - name: tmp
           emptyDir: {}
         - name: cookie-secret
-          secret:
-            secretName: {{ include "headscale.fullname" . }}-secrets
-            items:
-              - key: headplane-cookie-secret
-                path: headplane-cookie-secret
-        {{- if .Values.headplane.config.apiKey }}
+          emptyDir: {}
+        {{- if include "headplane.hasApiKey" . }}
         - name: api-key
           secret:
-            secretName: {{ include "headscale.fullname" . }}-secrets
+            secretName: {{ include "headscale.secretName" . }}
             items:
-              - key: headplane-api-key
+              - key: {{ if .Values.existingSecret }}{{ (.Values.existingSecretKeys).headplaneApiKey | default "headplane-api-key" }}{{ else }}headplane-api-key{{ end }}
                 path: headplane-api-key
         {{- end }}
       {{- with .Values.headplane.nodeSelector }}

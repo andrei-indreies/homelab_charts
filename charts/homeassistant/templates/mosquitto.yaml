@@ -33,11 +33,30 @@ spec:
           command:
             - sh
             - -c
+            {{- if .Values.mosquitto.existingSecret }}
+            - |
+              set -eu
+              : > /mosquitto/config/password.txt
+              {{- range .Values.mosquitto.users }}
+              {{- $key := .passwordKey | default $.Values.mosquitto.existingSecretPasswordKey | default "mqtt-password" }}
+              if [ ! -f {{ printf "/secrets/%s" $key | quote }} ]; then
+                echo "Missing secret key {{ $key }} in mounted existingSecret" >&2
+                exit 1
+              fi
+              printf '%s:' {{ .username | quote }} >> /mosquitto/config/password.txt
+              tr -d '\r\n' < {{ printf "/secrets/%s" $key | quote }} >> /mosquitto/config/password.txt
+              printf '\n' >> /mosquitto/config/password.txt
+              {{- end }}
+              mosquitto_passwd -U /mosquitto/config/password.txt
+              chmod 0700 /mosquitto/config/password.txt
+              echo "Password file generated from existingSecret and hashed"
+            {{- else }}
             - |
               cp /secrets/passwordfile /mosquitto/config/password.txt
               mosquitto_passwd -U /mosquitto/config/password.txt
               chmod 0700 /mosquitto/config/password.txt
               echo "Password file upgraded:"
+            {{- end }}
           volumeMounts:
             - name: mosquitto-password-data
               mountPath: /mosquitto/config
@@ -74,7 +93,19 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 5
       volumes:
+        {{- if .Values.mosquitto.existingSecret }}
+        {{- range .Values.mosquitto.volumes }}
+        {{- if eq .name "mosquitto-credentials" }}
+        - name: mosquitto-credentials
+          secret:
+            secretName: {{ $.Values.mosquitto.existingSecret | quote }}
+        {{- else }}
+        {{- toYaml (list .) | nindent 8 }}
+        {{- end }}
+        {{- end }}
+        {{- else }}
         {{- toYaml .Values.mosquitto.volumes | nindent 8 }}
+        {{- end }}
       hostNetwork: {{ .Values.mosquitto.hostNetwork }}
       {{- with .Values.mosquitto.nodeSelector }}
       nodeSelector:

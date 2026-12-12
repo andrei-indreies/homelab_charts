@@ -32,6 +32,35 @@ spec:
       serviceAccountName: {{ include "homeassistant.serviceAccountName" . }}
       securityContext:
         {{- toYaml .Values.z2m.podSecurityContext | nindent 8 }}
+      {{- if .Values.mosquitto.existingSecret }}
+      {{- $mqttUser := index .Values.mosquitto.users 0 }}
+      {{- $mqttKey := $mqttUser.passwordKey | default .Values.mosquitto.existingSecretPasswordKey | default "mqtt-password" }}
+      initContainers:
+        - name: render-z2m-config
+          image: "{{ .Values.z2m.image.repository }}:{{ .Values.z2m.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.z2m.image.pullPolicy }}
+          command:
+            - node
+            - -e
+            - |
+              const fs = require('fs');
+              const tpl = fs.readFileSync('/config-template/configuration.yaml', 'utf8');
+              const pw = (process.env.MQTT_PASSWORD || '').replace(/[\r\n]+$/, '');
+              const rendered = tpl.split('__MQTT_PASSWORD_JSON__').join(JSON.stringify(pw));
+              fs.writeFileSync('/config-runtime/configuration.yaml', rendered, { mode: 0o600 });
+          env:
+            - name: MQTT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.mosquitto.existingSecret | quote }}
+                  key: {{ $mqttKey | quote }}
+          volumeMounts:
+            - name: zigbee2mqtt-config
+              mountPath: /config-template
+              readOnly: true
+            - name: zigbee2mqtt-runtime-config
+              mountPath: /config-runtime
+      {{- end }}
       containers:
         - name: {{ .Values.z2m.name }}
           securityContext:
@@ -47,7 +76,21 @@ spec:
           resources:
             {{- toYaml .Values.z2m.resources | nindent 12 }}
           volumeMounts:
+            {{- if .Values.mosquitto.existingSecret }}
+            {{- range .Values.z2m.volumeMounts }}
+            {{- if eq .name "zigbee2mqtt-config" }}
+            - mountPath: {{ .mountPath }}
+              name: zigbee2mqtt-runtime-config
+              {{- if .subPath }}
+              subPath: {{ .subPath }}
+              {{- end }}
+            {{- else }}
+            {{- toYaml (list .) | nindent 12 }}
+            {{- end }}
+            {{- end }}
+            {{- else }}
             {{- toYaml .Values.z2m.volumeMounts | nindent 12 }}
+            {{- end }}
           livenessProbe:
             tcpSocket:
               port: {{ .Values.z2m.service.targetPort }}
@@ -83,4 +126,8 @@ spec:
       {{- end }}
       volumes:
         {{- toYaml .Values.z2m.volumes | nindent 8 }}
+        {{- if .Values.mosquitto.existingSecret }}
+        - name: zigbee2mqtt-runtime-config
+          emptyDir: {}
+        {{- end }}
       hostNetwork: {{ .Values.z2m.hostNetwork }}

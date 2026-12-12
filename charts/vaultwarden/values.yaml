@@ -89,9 +89,18 @@ env:
 
 
 
+# Existing Kubernetes Secret configuration (e.g., managed by Bitwarden sm-operator).
+# When existingSecret is set, the chart will NOT create a Secret and will source
+# ADMIN_TOKEN and SSO_CLIENT_SECRET exclusively from the referenced Secret.
+existingSecret: ""
+existingSecretKeys:
+  adminToken: "admin-token"
+  openidClientSecret: "openid-client-secret"
+
+# Legacy fallback inline secrets (only used when existingSecret is empty)
 secrets:
-  adminToken: "your-super-secret-admin-token"
-  openidClientSecret: "your-client-secret"
+  adminToken: ""
+  openidClientSecret: ""
 
 
 # ----------------------------

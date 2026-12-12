@@ -2,7 +2,8 @@
 
 # Nut-UPS Service Configuration
 timezone: "Europe/Bucharest"
-apiPassword: "YourPasswordForAPIaccess"
+# Plaintext API password (legacy fallback; ignored when existingSecret is set)
+apiPassword: ""
 driver: "usbhid-ups"
 replicas: 1
 upsname: "ups"
@@ -21,7 +22,14 @@ service:
 
 nodeSelector: {}
 
-# Secret Configuration
+# Existing Kubernetes Secret configuration (e.g., managed by Bitwarden sm-operator).
+# When existingSecret is set, the chart will NOT create a Secret and will source
+# API_PASSWORD exclusively from the referenced Secret.
+existingSecret: ""
+existingSecretKeys:
+  apiPassword: "apiPassword"
+
+# Legacy chart-managed Secret configuration (only used when existingSecret is empty)
 secret:
   enabled: true
   name: "nut-upsd-secret"  # The name of the secret to be created
@@ -48,14 +56,14 @@ readinessProbe:
   successThreshold: 1
 
 volumes:
-  - name: hiddev-device
+  - name: hidraw-device
     hostPath:
-      path: /dev/hiddev0
+      path: /dev/hidraw0
       type: CharDevice
 
 volumeMounts:
-  - name: hiddev-device
-    mountPath: /dev/hiddev0
+  - name: hidraw-device
+    mountPath: /dev/hidraw0
     readOnly: true
 
 securityContext:

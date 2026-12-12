@@ -15,7 +15,9 @@ spec:
     metadata:
       annotations:
         checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        {{- if not .Values.existingSecret }}
         checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
+        {{- end }}
         {{- with .Values.headscale.podAnnotations }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
@@ -67,6 +69,14 @@ spec:
           command:
             - headscale
             - serve
+          {{- if include "headscale.hasPostgresSecret" . }}
+          env:
+            - name: HEADSCALE_DB_POSTGRES_CONN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "headscale.secretName" . }}
+                  key: {{ if .Values.existingSecret }}{{ (.Values.existingSecretKeys).postgresConnectionString | default "postgres-connection-string" }}{{ else }}postgres-connection-string{{ end }}
+          {{- end }}
           ports:
             - name: http
               containerPort: 8080
@@ -107,7 +117,7 @@ spec:
               mountPath: /tmp
             - name: run
               mountPath: /var/run/headscale
-            {{- if and .Values.headscale.config.oidc.enabled .Values.headscale.config.oidc.clientSecret }}
+            {{- if include "headscale.hasOidcSecret" . }}
             - name: secrets
               mountPath: /etc/headscale/secrets/oidc-client-secret
               subPath: oidc-client-secret
@@ -133,12 +143,12 @@ spec:
           emptyDir: {}
         - name: run
           emptyDir: {}
-        {{- if and .Values.headscale.config.oidc.enabled .Values.headscale.config.oidc.clientSecret }}
+        {{- if include "headscale.hasOidcSecret" . }}
         - name: secrets
           secret:
-            secretName: {{ include "headscale.fullname" . }}-secrets
+            secretName: {{ include "headscale.secretName" . }}
             items:
-              - key: oidc-client-secret
+              - key: {{ if .Values.existingSecret }}{{ (.Values.existingSecretKeys).oidcClientSecret | default "oidc-client-secret" }}{{ else }}oidc-client-secret{{ end }}
                 path: oidc-client-secret
         {{- end }}
         {{- if .Values.headscale.tls.enabled }}

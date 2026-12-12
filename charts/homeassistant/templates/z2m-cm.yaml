@@ -13,7 +13,11 @@ data:
       base_topic: zigbee2mqtt	
       {{- $mqttUser := index .Values.mosquitto.users 0 }}
       user: {{ $mqttUser.username }}
+      {{- if .Values.mosquitto.existingSecret }}
+      password: __MQTT_PASSWORD_JSON__
+      {{- else }}
       password: {{ $mqttUser.password }}
+      {{- end }}
       server: mqtt://mosquitto:1883
     serial:
       adapter: ember

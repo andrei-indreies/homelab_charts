@@ -52,13 +52,13 @@ spec:
             - name: ADMIN_TOKEN
               valueFrom:
                 secretKeyRef:
-                  name: vaultwarden-secrets
-                  key: admin-token
+                  name: {{ include "vaultwarden.secretName" . }}
+                  key: {{ if (include "vaultwarden.existingSecret" .) }}{{ (.Values.existingSecretKeys).adminToken | default "admin-token" }}{{ else }}admin-token{{ end }}
             - name: SSO_CLIENT_SECRET
               valueFrom:
                 secretKeyRef:
-                  name: vaultwarden-secrets
-                  key: openid-client-secret
+                  name: {{ include "vaultwarden.secretName" . }}
+                  key: {{ if (include "vaultwarden.existingSecret" .) }}{{ (.Values.existingSecretKeys).openidClientSecret | default "openid-client-secret" }}{{ else }}openid-client-secret{{ end }}
           {{- with .Values.livenessProbe }}
           livenessProbe:
             {{- toYaml . | nindent 12 }}

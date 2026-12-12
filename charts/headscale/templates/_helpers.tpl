@@ -130,3 +130,37 @@ imagePullSecrets:
   {{- toYaml $secrets | nindent 2 }}
 {{- end }}
 {{- end }}
+
+{{/*
+Resolve the Kubernetes Secret name (existingSecret if provided, otherwise chart-managed Secret).
+*/}}
+{{- define "headscale.secretName" -}}
+{{- .Values.existingSecret | default (printf "%s-secrets" (include "headscale.fullname" .)) -}}
+{{- end }}
+
+{{/*
+Return "true" when an OIDC client secret is available (via existingSecret or inline values).
+*/}}
+{{- define "headscale.hasOidcSecret" -}}
+{{- if and .Values.headscale.config.oidc.enabled (or (and (not (empty .Values.existingSecret)) (not (empty ((.Values.existingSecretKeys).oidcClientSecret | default "oidc-client-secret")))) (not (empty .Values.headscale.config.oidc.clientSecret))) -}}
+true
+{{- end -}}
+{{- end }}
+
+{{/*
+Return "true" when a Headplane API key is available (via existingSecret or inline values).
+*/}}
+{{- define "headplane.hasApiKey" -}}
+{{- if or (and (not (empty .Values.existingSecret)) (not (empty ((.Values.existingSecretKeys).headplaneApiKey | default "headplane-api-key")))) (not (empty .Values.headplane.config.apiKey)) -}}
+true
+{{- end -}}
+{{- end }}
+
+{{/*
+Return "true" when a PostgreSQL connection string is available (via existingSecret or inline values).
+*/}}
+{{- define "headscale.hasPostgresSecret" -}}
+{{- if and (eq .Values.headscale.database.type "postgres") (or (and (not (empty .Values.existingSecret)) (not (empty ((.Values.existingSecretKeys).postgresConnectionString | default "postgres-connection-string")))) (not (empty .Values.headscale.database.postgres.connectionString))) -}}
+true
+{{- end -}}
+{{- end }}
