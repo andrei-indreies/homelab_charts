@@ -45,7 +45,7 @@ jellyfin:
 
   # -- Deployment strategy configuration. See `kubectl explain deployment.spec.strategy`.
   deploymentStrategy:
-    type: RollingUpdate
+    type: Recreate
 
   service:
     # -- Service type (ClusterIP, NodePort, or LoadBalancer).
@@ -237,7 +237,7 @@ sonarr:
         value: "Europe/Bucharest"
       
   deploymentStrategy:
-    type: RollingUpdate
+    type: Recreate
 
   service:
     type: ClusterIP
@@ -298,7 +298,7 @@ prowlarr:
   runtimeClassName: ''
 
   deploymentStrategy:
-    type: RollingUpdate
+    type: Recreate
 
   prowlarr:
     env: 
@@ -367,7 +367,7 @@ radarr:
   runtimeClassName: ''
 
   deploymentStrategy:
-    type: RollingUpdate
+    type: Recreate
 
   radarr:
     env: 
@@ -437,7 +437,7 @@ readarr:
   runtimeClassName: ''
 
   deploymentStrategy:
-    type: RollingUpdate
+    type: Recreate
 
   readarr:
     env: 
@@ -507,7 +507,7 @@ lidarr:
   runtimeClassName: ''
 
   deploymentStrategy:
-    type: RollingUpdate
+    type: Recreate
 
   lidarr:
     env: 
@@ -577,7 +577,7 @@ bazarr:
   runtimeClassName: ''
 
   deploymentStrategy:
-    type: RollingUpdate
+    type: Recreate
 
   bazarr:
     env: 
@@ -645,7 +645,7 @@ transmission:
   runtimeClassName: ''
 
   deploymentStrategy:
-    type: RollingUpdate
+    type: Recreate
 
   transmission:
     env: 
@@ -719,7 +719,7 @@ jellyseer:
   runtimeClassName: ''
 
   deploymentStrategy:
-    type: RollingUpdate
+    type: Recreate
 
   service:
     type: ClusterIP
@@ -776,7 +776,7 @@ tdarr:
   securityContext: {}
   runtimeClassName: ''
   deploymentStrategy:
-    type: RollingUpdate
+    type: Recreate
 
   service:
     type: ClusterIP

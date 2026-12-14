@@ -6,6 +6,8 @@ metadata:
     app: pihole
 spec:
   replicas: {{ .Values.replicaCount }}
+  strategy:
+    type: {{ .Values.deploymentStrategy | default "Recreate" }}
   selector:
     matchLabels:
       app: pihole

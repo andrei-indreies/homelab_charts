@@ -6,6 +6,8 @@ metadata:
     app: nut-upsd
 spec:
   replicas: {{ .Values.replicas }}
+  strategy:
+    type: {{ .Values.deploymentStrategy | default "Recreate" }}
   selector:
     matchLabels:
       app: nut-upsd

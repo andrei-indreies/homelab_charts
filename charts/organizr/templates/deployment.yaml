@@ -6,6 +6,8 @@ metadata:
     app: organizr
 spec:
   replicas: {{ .Values.replicaCount }}
+  strategy:
+    type: {{ .Values.deploymentStrategy | default "Recreate" }}
   selector:
     matchLabels:
       app: organizr
