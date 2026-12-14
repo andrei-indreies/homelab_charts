@@ -3,6 +3,16 @@ entries:
   adguard:
   - apiVersion: v2
     appVersion: 1.16.0
+    created: "2026-12-14T13:13:40.31378972Z"
+    description: A Helm chart for Kubernetes
+    digest: eaf87ab87cb7d56a6b96216b8e8738080b86a4df0973a3438650c1d09326ffb2
+    name: adguard
+    type: application
+    urls:
+    - https://github.com/andrei-indreies/homelab_charts/releases/download/adguard-1.0.3/adguard-1.0.3.tgz
+    version: 1.0.3
+  - apiVersion: v2
+    appVersion: 1.16.0
     created: "2026-12-12T14:51:00.802928884Z"
     description: A Helm chart for Kubernetes
     digest: 983d8b8cc612e4618c491ee8e31b2c21d02ad94590d9ab7e4c70ede992e62e1f
@@ -93,6 +103,16 @@ entries:
     - https://github.com/andrei-indreies/homelab_charts/releases/download/database-mariadb-0.1.0/database-mariadb-0.1.0.tgz
     version: 0.1.0
   ha-z2m-mosquitto:
+  - apiVersion: v2
+    appVersion: 1.17.0
+    created: "2026-12-14T13:13:40.558608581Z"
+    description: A Helm chart for Kubernetes
+    digest: 5eb30a5ab953c84d1ccb3dbb80f916b9aabe0444255d76fb0c5f3263b224087e
+    name: ha-z2m-mosquitto
+    type: application
+    urls:
+    - https://github.com/andrei-indreies/homelab_charts/releases/download/ha-z2m-mosquitto-1.2.1/ha-z2m-mosquitto-1.2.1.tgz
+    version: 1.2.1
   - apiVersion: v2
     appVersion: 1.17.0
     created: "2026-12-12T14:51:01.032518454Z"
@@ -707,6 +727,16 @@ entries:
   homarr:
   - apiVersion: v2
     appVersion: 1.16.0
+    created: "2026-12-14T13:13:40.787673915Z"
+    description: A Helm chart for Kubernetes
+    digest: d2dc2a2f7941af162f26728afd3a364d22b2430aae140fef9a7bc700050973a8
+    name: homarr
+    type: application
+    urls:
+    - https://github.com/andrei-indreies/homelab_charts/releases/download/homarr-1.1.1/homarr-1.1.1.tgz
+    version: 1.1.1
+  - apiVersion: v2
+    appVersion: 1.16.0
     created: "2026-12-12T14:51:01.477647802Z"
     description: A Helm chart for Kubernetes
     digest: dc6794097183868bd11050edf4aa7aab9e0208b5618f4d72ab4c9ea2198354e5
@@ -838,6 +868,17 @@ entries:
     - https://github.com/andrei-indreies/homelab_charts/releases/download/homelab-onboarding-0.1.0/homelab-onboarding-0.1.0.tgz
     version: 0.1.0
   jellyfin:
+  - apiVersion: v2
+    appVersion: 1.16.0
+    created: "2026-12-14T13:13:41.040003853Z"
+    description: A media stack with jellyfin and servarr applications Helm charts
+      for Kubernetes
+    digest: baf397c15b3b27676b7cf6027f512a0ce5f7f40381dfd857abdc4fa2305a5cb3
+    name: jellyfin
+    type: application
+    urls:
+    - https://github.com/andrei-indreies/homelab_charts/releases/download/jellyfin-1.1.5/jellyfin-1.1.5.tgz
+    version: 1.1.5
   - apiVersion: v2
     appVersion: 1.16.0
     created: "2026-06-15T13:33:10.727270906Z"
@@ -1750,6 +1791,16 @@ entries:
   nextcloud-app:
   - apiVersion: v2
     appVersion: 1.16.0
+    created: "2026-12-14T13:13:41.216281685Z"
+    description: A Helm chart for Kubernetes
+    digest: c86557b5661126f05101c7a7ed59d9cbc7d03633fe5821941a4cfdba41d9a0fe
+    name: nextcloud-app
+    type: application
+    urls:
+    - https://github.com/andrei-indreies/homelab_charts/releases/download/nextcloud-app-1.2.1/nextcloud-app-1.2.1.tgz
+    version: 1.2.1
+  - apiVersion: v2
+    appVersion: 1.16.0
     created: "2026-12-12T14:51:02.148453804Z"
     description: A Helm chart for Kubernetes
     digest: 18c9fb37259be962a90b3fa53908f437da8c8b7ada4e1f596e69dea5696dd907
@@ -1992,6 +2043,16 @@ entries:
   nut-upsd:
   - apiVersion: v2
     appVersion: 1.16.0
+    created: "2026-12-14T13:13:41.503600235Z"
+    description: A Helm chart for Kubernetes
+    digest: 7fdae7da15e5519d607df20e26518c2c84de1ca415b2860fd24f3b5d61051748
+    name: nut-upsd
+    type: application
+    urls:
+    - https://github.com/andrei-indreies/homelab_charts/releases/download/nut-upsd-0.2.1/nut-upsd-0.2.1.tgz
+    version: 0.2.1
+  - apiVersion: v2
+    appVersion: 1.16.0
     created: "2026-12-12T14:51:02.385009654Z"
     description: A Helm chart for Kubernetes
     digest: 596638afa375b3aa73b3bb126724250c9db409acde90877c979211f18e78530a
@@ -2053,6 +2114,16 @@ entries:
   organizr:
   - apiVersion: v2
     appVersion: latest
+    created: "2026-12-14T13:13:41.727126209Z"
+    description: A Helm chart for Organizr
+    digest: fe50a6dded0ebafb8b5ea421ef272179705763e7bbb889a649c9faee5aa656ea
+    name: organizr
+    type: application
+    urls:
+    - https://github.com/andrei-indreies/homelab_charts/releases/download/organizr-0.1.1/organizr-0.1.1.tgz
+    version: 0.1.1
+  - apiVersion: v2
+    appVersion: latest
     created: "2026-07-21T08:37:10.896686478Z"
     description: A Helm chart for Organizr
     digest: f7b844491e5851199c11a20ee95c2bb17e665381f241202c807b5f138f02918e
@@ -2062,6 +2133,16 @@ entries:
     - https://github.com/andrei-indreies/homelab_charts/releases/download/organizr-0.1.0/organizr-0.1.0.tgz
     version: 0.1.0
   pihole:
+  - apiVersion: v2
+    appVersion: 1.16.0
+    created: "2026-12-14T13:13:41.969083137Z"
+    description: A Helm chart for Kubernetes
+    digest: f36143781a076e275bbf42d2755414fc266fb64e844235a3c34c475088726726
+    name: pihole
+    type: application
+    urls:
+    - https://github.com/andrei-indreies/homelab_charts/releases/download/pihole-0.2.9/pihole-0.2.9.tgz
+    version: 0.2.9
   - apiVersion: v2
     appVersion: 1.16.0
     created: "2025-01-18T18:41:18.597426444Z"
@@ -2311,6 +2392,16 @@ entries:
   uptimekuma:
   - apiVersion: v2
     appVersion: 1.16.0
+    created: "2026-12-14T13:13:42.194810173Z"
+    description: A Helm chart for Kubernetes
+    digest: a31d85ac6f3de7ab4fb7be1a67846d93d05e2cf5b12ba76874e2e3879c20ef85
+    name: uptimekuma
+    type: application
+    urls:
+    - https://github.com/andrei-indreies/homelab_charts/releases/download/uptimekuma-0.1.4/uptimekuma-0.1.4.tgz
+    version: 0.1.4
+  - apiVersion: v2
+    appVersion: 1.16.0
     created: "2025-07-24T13:12:19.425495624Z"
     description: A Helm chart for Kubernetes
     digest: edb7fa1b1a0968f3fbe92fd8ca7972c0d77aedbb069959af6c23b6eb915c7cb8
@@ -2350,6 +2441,16 @@ entries:
     - https://github.com/andrei-indreies/homelab_charts/releases/download/uptimekuma-0.1.0/uptimekuma-0.1.0.tgz
     version: 0.1.0
   vaultwarden:
+  - apiVersion: v2
+    appVersion: 1.16.0
+    created: "2026-12-14T13:13:42.414101787Z"
+    description: A Helm chart for Kubernetes
+    digest: f00bcb9d8d0971d5a7665b10c1d245a713474d2d4479557d95e89a392c2dfd08
+    name: vaultwarden
+    type: application
+    urls:
+    - https://github.com/andrei-indreies/homelab_charts/releases/download/vaultwarden-1.1.1/vaultwarden-1.1.1.tgz
+    version: 1.1.1
   - apiVersion: v2
     appVersion: 1.16.0
     created: "2026-12-12T14:51:02.631476649Z"
@@ -2443,6 +2544,16 @@ entries:
   wedding-app:
   - apiVersion: v2
     appVersion: 1.16.0
+    created: "2026-12-14T13:13:42.627395798Z"
+    description: A Helm chart for Kubernetes
+    digest: a596260d632cafc5f4fbb106566c2bcfb19dda946a747ec9463d59169c56d536
+    name: wedding-app
+    type: application
+    urls:
+    - https://github.com/andrei-indreies/homelab_charts/releases/download/wedding-app-0.1.4/wedding-app-0.1.4.tgz
+    version: 0.1.4
+  - apiVersion: v2
+    appVersion: 1.16.0
     created: "2024-11-10T16:10:44.239159781Z"
     description: A Helm chart for Kubernetes
     digest: c6aa0d065a69eb7a922179de9cb93ca0bfb5b90e456e83215e3a6d1033bef622
@@ -2471,4 +2582,4 @@ entries:
     urls:
     - https://github.com/andrei-indreies/homelab_charts/releases/download/wedding-app-0.1.0/wedding-app-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-12T14:51:02.632184899Z"
+generated: "2026-12-14T13:13:42.627746421Z"
