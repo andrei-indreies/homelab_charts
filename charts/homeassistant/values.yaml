@@ -168,7 +168,16 @@ mosquitto:
 
   ingress:
     externalConnection: false
+    entryPoints:
+      - mqtt
     match: "HostSNI(`*`)"
+    tls:
+      enabled: false
+      certResolver: letsencrypt
+      secretName: ""
+      passthrough: false
+      options: {}
+      domains: []
 
   hostNetwork: false
 

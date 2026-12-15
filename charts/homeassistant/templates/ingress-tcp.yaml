@@ -3,14 +3,35 @@ apiVersion: traefik.io/v1alpha1
 kind: IngressRouteTCP
 metadata:
   name: mosquitto-tcp
-  namespace: {{ .Release.Namespace }}
+  namespace: {{ .Values.namespace | default .Release.Namespace }}
 spec:
   entryPoints:
-    - mqtt
+    {{- toYaml ((.Values.mosquitto.ingress).entryPoints | default (list "mqtt")) | nindent 4 }}
   routes:
     - match: {{ .Values.mosquitto.ingress.match }}
       services:
         - name: {{ .Values.mosquitto.name }}
-          namespace: {{ .Release.Namespace }}
+          namespace: {{ .Values.namespace | default .Release.Namespace }}
           port: {{ .Values.mosquitto.service.port }}
+  {{- if ((.Values.mosquitto.ingress).tls).enabled }}
+  tls:
+    {{- if .Values.mosquitto.ingress.tls.passthrough }}
+    passthrough: true
+    {{- else }}
+    {{- if .Values.mosquitto.ingress.tls.certResolver }}
+    certResolver: {{ .Values.mosquitto.ingress.tls.certResolver }}
+    {{- end }}
+    {{- if .Values.mosquitto.ingress.tls.secretName }}
+    secretName: {{ .Values.mosquitto.ingress.tls.secretName }}
+    {{- end }}
+    {{- with .Values.mosquitto.ingress.tls.domains }}
+    domains:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+    {{- with .Values.mosquitto.ingress.tls.options }}
+    options:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+    {{- end }}
+  {{- end }}
 {{- end }}
