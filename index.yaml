@@ -105,6 +105,16 @@ entries:
   ha-z2m-mosquitto:
   - apiVersion: v2
     appVersion: 1.17.0
+    created: "2026-12-15T15:07:15.162496248Z"
+    description: A Helm chart for Kubernetes
+    digest: 002948baabbf90ef12f53d6a617e0381fb5a06f051c998f654bdc3ddf5858c3c
+    name: ha-z2m-mosquitto
+    type: application
+    urls:
+    - https://github.com/andrei-indreies/homelab_charts/releases/download/ha-z2m-mosquitto-1.3.0/ha-z2m-mosquitto-1.3.0.tgz
+    version: 1.3.0
+  - apiVersion: v2
+    appVersion: 1.17.0
     created: "2026-12-14T13:13:40.558608581Z"
     description: A Helm chart for Kubernetes
     digest: 5eb30a5ab953c84d1ccb3dbb80f916b9aabe0444255d76fb0c5f3263b224087e
@@ -2582,4 +2592,4 @@ entries:
     urls:
     - https://github.com/andrei-indreies/homelab_charts/releases/download/wedding-app-0.1.0/wedding-app-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-14T13:13:42.627746421Z"
+generated: "2026-12-15T15:07:15.162909949Z"
