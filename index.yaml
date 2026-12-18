@@ -1717,6 +1717,18 @@ entries:
     urls:
     - https://github.com/andrei-indreies/homelab_charts/releases/download/mariadb-db-0.1.0/mariadb-db-0.1.0.tgz
     version: 0.1.0
+  mcp-arr:
+  - apiVersion: v2
+    appVersion: main-bcfc600
+    created: "2026-12-18T10:42:26.031925036Z"
+    description: A Helm chart for mcp-arr (MCP server for the *arr media management
+      suite)
+    digest: 8bfb003ba176de2b8ca6d41b54aea73ba1fb684671634b03c1baa9f036e29812
+    name: mcp-arr
+    type: application
+    urls:
+    - https://github.com/andrei-indreies/homelab_charts/releases/download/mcp-arr-0.1.0/mcp-arr-0.1.0.tgz
+    version: 0.1.0
   mysql:
   - apiVersion: v2
     appVersion: 1.16.0
@@ -2592,4 +2604,4 @@ entries:
     urls:
     - https://github.com/andrei-indreies/homelab_charts/releases/download/wedding-app-0.1.0/wedding-app-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-15T15:07:15.162909949Z"
+generated: "2026-12-18T10:42:26.032374355Z"
