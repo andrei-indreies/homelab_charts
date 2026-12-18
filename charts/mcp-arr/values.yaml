@@ -1,0 +1,52 @@
+replicaCount: 1
+
+image:
+  repository: ghcr.io/htilly/mcp-arr
+  tag: main-bcfc600
+  pullPolicy: IfNotPresent
+
+nameOverride: ""
+
+domain: mcp-arr.internal.drewspace.ro
+
+ingress:
+  enabled: true
+  entryPoints:
+    - wss-int
+  certResolver: letsencrypt
+
+# Existing Kubernetes Secret configuration (e.g., managed by Bitwarden sm-operator).
+# When existingSecret is set, CONFIG_ENCRYPTION_KEY (and any configured service API keys)
+# are sourced from the referenced Secret.
+existingSecret: ""
+existingSecretKeys:
+  configEncryptionKey: "config-encryption-key"
+  sonarrApiKey: ""
+  radarrApiKey: ""
+  bazarrApiKey: ""
+  overseerrApiKey: ""
+
+env:
+  MCP_TRANSPORT: "http"
+  HOST: "0.0.0.0"
+  PORT: "3000"
+  TLS_MODE: "off"
+  TRUST_PROXY: "true"
+  # Defaults to https://<domain> when empty.
+  PUBLIC_URL: ""
+  # Fallback when existingSecret is not set.
+  CONFIG_ENCRYPTION_KEY: ""
+
+# Optional extra environment variables (e.g., SONARR_URL, RADARR_URL).
+extraEnv: {}
+
+persistence:
+  storageClass: "truenas-csi"
+  size: "1Gi"
+
+podSecurityContext:
+  fsGroup: 1001
+
+resources: {}
+
+nodeSelector: {}

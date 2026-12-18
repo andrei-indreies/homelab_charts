@@ -1,0 +1,6 @@
+apiVersion: v2
+name: mcp-arr
+description: A Helm chart for mcp-arr (MCP server for the *arr media management suite)
+type: application
+version: 0.1.0
+appVersion: "main-bcfc600"

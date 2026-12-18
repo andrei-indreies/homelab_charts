@@ -1,0 +1,95 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.nameOverride | default "mcp-arr" }}
+  labels:
+    app: mcp-arr
+spec:
+  replicas: {{ .Values.replicaCount }}
+  strategy:
+    type: {{ .Values.deploymentStrategy | default "Recreate" }}
+  selector:
+    matchLabels:
+      app: mcp-arr
+  template:
+    metadata:
+      labels:
+        app: mcp-arr
+    spec:
+      {{- with .Values.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: mcp-arr
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.env.PORT | default 3000 }}
+              protocol: TCP
+          env:
+            - name: MCP_TRANSPORT
+              value: {{ .Values.env.MCP_TRANSPORT | quote }}
+            - name: HOST
+              value: {{ .Values.env.HOST | quote }}
+            - name: PORT
+              value: {{ .Values.env.PORT | default 3000 | quote }}
+            - name: TLS_MODE
+              value: {{ .Values.env.TLS_MODE | quote }}
+            - name: TRUST_PROXY
+              value: {{ .Values.env.TRUST_PROXY | quote }}
+            - name: PUBLIC_URL
+              value: {{ .Values.env.PUBLIC_URL | default (printf "https://%s" .Values.domain) | quote }}
+            - name: CONFIG_ENCRYPTION_KEY
+              {{- if .Values.existingSecret }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.existingSecret | quote }}
+                  key: {{ (.Values.existingSecretKeys).configEncryptionKey | default "config-encryption-key" | quote }}
+              {{- else }}
+              value: {{ .Values.env.CONFIG_ENCRYPTION_KEY | quote }}
+              {{- end }}
+            {{- $apiKeys := dict "SONARR_API_KEY" (.Values.existingSecretKeys).sonarrApiKey "RADARR_API_KEY" (.Values.existingSecretKeys).radarrApiKey "BAZARR_API_KEY" (.Values.existingSecretKeys).bazarrApiKey "OVERSEERR_API_KEY" (.Values.existingSecretKeys).overseerrApiKey }}
+            {{- range $envName, $secretKey := $apiKeys }}
+            {{- if and $.Values.existingSecret $secretKey }}
+            - name: {{ $envName }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $.Values.existingSecret | quote }}
+                  key: {{ $secretKey | quote }}
+            {{- end }}
+            {{- end }}
+            {{- range $key, $val := .Values.extraEnv }}
+            - name: {{ $key }}
+              value: {{ $val | quote }}
+            {{- end }}
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+          {{- with .Values.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            - name: config
+              mountPath: /config
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: {{ .Values.nameOverride | default "mcp-arr" }}-config
