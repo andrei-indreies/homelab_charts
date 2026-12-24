@@ -16,21 +16,22 @@ nameOverride: ""
 fullnameOverride: ""
 
 # Existing Kubernetes Secret configuration (e.g., managed by Bitwarden sm-operator).
-# When existingSecret is set, MYSQL_PASSWORD is sourced from the referenced Secret
+# When existingSecret is set, POSTGRES_PASSWORD is sourced from the referenced Secret
 # via secretKeyRef across the Deployment and CronJobs.
 existingSecret: ""
 existingSecretKeys:
-  mysqlPassword: "mysql-password"
+  postgresPassword: "nextcloud-db-password"
 
 environment:
   PUID: "1000"
   PGID: "1000"
   TZ: "Europe/Bucharest"
-  MYSQL_DATABASE: "nextcloud"
-  MYSQL_USER: "nextcloud"
+  POSTGRES_DB: "nextcloud"
+  POSTGRES_USER: "nextcloud"
   # Legacy fallback (ignored when existingSecret is set)
-  MYSQL_PASSWORD: ""
-  MYSQL_HOST: "mysql"
+  POSTGRES_PASSWORD: ""
+  POSTGRES_HOST: "pg-rw.postgres.svc.cluster.local"
+  POSTGRES_PORT: ""
   REDIS_HOST: "redis"
   PHP_UPLOAD_LIMIT: 512M
   APACHE_BODY_LIMIT: 1073741824
