@@ -1824,6 +1824,16 @@ entries:
   nextcloud-app:
   - apiVersion: v2
     appVersion: 1.16.0
+    created: "2026-12-24T15:56:43.037631193Z"
+    description: A Helm chart for Kubernetes
+    digest: c94a532ead80350882f7c4f580a6ed5d27fe04848113ae4a3c4ddf900533e2ef
+    name: nextcloud-app
+    type: application
+    urls:
+    - https://github.com/andrei-indreies/homelab_charts/releases/download/nextcloud-app-1.3.1/nextcloud-app-1.3.1.tgz
+    version: 1.3.1
+  - apiVersion: v2
+    appVersion: 1.16.0
     created: "2026-12-24T15:30:19.444370564Z"
     description: A Helm chart for Kubernetes
     digest: d800a53da6943242d71af1d545d40b6f5a457d7dfd42bc6fe21369923f1f5e2b
@@ -2625,4 +2635,4 @@ entries:
     urls:
     - https://github.com/andrei-indreies/homelab_charts/releases/download/wedding-app-0.1.0/wedding-app-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-24T15:30:19.445041367Z"
+generated: "2026-12-24T15:56:43.038089837Z"
