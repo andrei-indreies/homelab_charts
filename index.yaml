@@ -880,6 +880,17 @@ entries:
   jellyfin:
   - apiVersion: v2
     appVersion: 1.16.0
+    created: "2026-12-24T15:30:19.210654707Z"
+    description: A media stack with jellyfin and servarr applications Helm charts
+      for Kubernetes
+    digest: d808eb9ca3516513219a2e98dbb928191be8a7f4d3b62ac8424cc587f95f9a2e
+    name: jellyfin
+    type: application
+    urls:
+    - https://github.com/andrei-indreies/homelab_charts/releases/download/jellyfin-1.2.0/jellyfin-1.2.0.tgz
+    version: 1.2.0
+  - apiVersion: v2
+    appVersion: 1.16.0
     created: "2026-12-14T13:13:41.040003853Z"
     description: A media stack with jellyfin and servarr applications Helm charts
       for Kubernetes
@@ -1813,6 +1824,16 @@ entries:
   nextcloud-app:
   - apiVersion: v2
     appVersion: 1.16.0
+    created: "2026-12-24T15:30:19.444370564Z"
+    description: A Helm chart for Kubernetes
+    digest: d800a53da6943242d71af1d545d40b6f5a457d7dfd42bc6fe21369923f1f5e2b
+    name: nextcloud-app
+    type: application
+    urls:
+    - https://github.com/andrei-indreies/homelab_charts/releases/download/nextcloud-app-1.3.0/nextcloud-app-1.3.0.tgz
+    version: 1.3.0
+  - apiVersion: v2
+    appVersion: 1.16.0
     created: "2026-12-14T13:13:41.216281685Z"
     description: A Helm chart for Kubernetes
     digest: c86557b5661126f05101c7a7ed59d9cbc7d03633fe5821941a4cfdba41d9a0fe
@@ -2604,4 +2625,4 @@ entries:
     urls:
     - https://github.com/andrei-indreies/homelab_charts/releases/download/wedding-app-0.1.0/wedding-app-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-18T10:42:26.032374355Z"
+generated: "2026-12-24T15:30:19.445041367Z"
