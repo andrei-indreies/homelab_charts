@@ -26,23 +26,21 @@ spec:
                   value: "{{ .Values.environment.PGID }}"
                 - name: TZ
                   value: "{{ .Values.environment.TZ }}"
-                - name: POSTGRES_DB
-                  value: "{{ .Values.environment.POSTGRES_DB }}"
-                - name: POSTGRES_USER
-                  value: "{{ .Values.environment.POSTGRES_USER }}"
-                - name: POSTGRES_PASSWORD
+                - name: MYSQL_DATABASE
+                  value: "{{ .Values.environment.MYSQL_DATABASE }}"
+                - name: MYSQL_USER
+                  value: "{{ .Values.environment.MYSQL_USER }}"
+                - name: MYSQL_PASSWORD
                   {{- if .Values.existingSecret }}
                   valueFrom:
                     secretKeyRef:
                       name: {{ .Values.existingSecret | quote }}
-                      key: {{ (.Values.existingSecretKeys).postgresPassword | default "nextcloud-db-password" | quote }}
+                      key: {{ (.Values.existingSecretKeys).mysqlPassword | default "mysql-password" | quote }}
                   {{- else }}
-                  value: "{{ .Values.environment.POSTGRES_PASSWORD }}"
+                  value: "{{ .Values.environment.MYSQL_PASSWORD }}"
                   {{- end }}
-                - name: POSTGRES_HOST
-                  value: "{{ .Values.environment.POSTGRES_HOST }}"
-                - name: POSTGRES_PORT
-                  value: "{{ .Values.environment.POSTGRES_PORT }}"
+                - name: MYSQL_HOST
+                  value: "{{ .Values.environment.MYSQL_HOST }}"
                 - name: REDIS_HOST
                   value: "{{ .Values.environment.REDIS_HOST }}"
                 - name: PHP_UPLOAD_LIMIT
