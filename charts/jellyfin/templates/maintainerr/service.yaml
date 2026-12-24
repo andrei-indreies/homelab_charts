@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: maintainerr
+  labels:
+    {{- include "jellyfin.labels" . | nindent 4 }}
+    {{- with .Values.maintainerr.service.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  type: {{ .Values.maintainerr.service.type }}
+  ports:
+    - port: {{ .Values.maintainerr.service.port }}
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    app: maintainerr

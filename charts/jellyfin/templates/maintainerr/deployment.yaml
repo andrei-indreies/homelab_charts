@@ -1,0 +1,92 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: maintainerr
+  labels:
+    {{- include "jellyfin.labels" . | nindent 4 }}
+spec:
+  {{- with .Values.maintainerr.deploymentStrategy }}
+  strategy:
+    {{- toYaml . | trim | nindent 4 }}
+  {{- end }}
+  replicas: {{ .Values.maintainerr.replicaCount }}
+  selector:
+    matchLabels:
+      app: maintainerr
+  template:
+    metadata:
+      {{- with .Values.maintainerr.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      labels:
+        app: maintainerr
+        {{- with .Values.maintainerr.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.maintainerr.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        {{- toYaml .Values.maintainerr.podSecurityContext | nindent 8 }}
+      containers:
+        - name: maintainerr
+          securityContext:
+            {{- toYaml .Values.maintainerr.securityContext | nindent 12 }}
+          image: "{{ .Values.maintainerr.image.repository }}:{{ .Values.maintainerr.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.maintainerr.image.pullPolicy }}
+          {{- with .Values.maintainerr.maintainerr.env }}
+          env:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.maintainerr.service.port }}
+              protocol: TCP
+          livenessProbe:
+            {{- toYaml .Values.maintainerr.livenessProbe | nindent 12 }}
+          readinessProbe:
+            {{- toYaml .Values.maintainerr.readinessProbe | nindent 12 }}
+          resources:
+            {{- toYaml .Values.maintainerr.resources | nindent 12 }}
+          volumeMounts:
+            - mountPath: /opt/data
+              name: config
+            {{- with .Values.maintainerr.volumeMounts }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+        {{- with .Values.maintainerr.extraContainers }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      {{- with .Values.maintainerr.initContainers }}
+      initContainers:
+        {{- toYaml . | nindent 6 }}
+      {{- end }}
+      volumes:
+        - name: config
+          {{- if .Values.maintainerr.persistence.config.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ if .Values.maintainerr.persistence.config.existingClaim }}{{ .Values.maintainerr.persistence.config.existingClaim }}{{- else }}maintainerr-config{{- end }}
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+        {{- with .Values.maintainerr.volumes }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      {{- with .Values.maintainerr.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.maintainerr.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.maintainerr.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.maintainerr.runtimeClassName }}
+      runtimeClassName: {{ . | quote }}
+      {{- end }}
