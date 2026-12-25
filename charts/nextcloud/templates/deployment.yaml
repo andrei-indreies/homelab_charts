@@ -45,6 +45,7 @@ spec:
               --exclude='/config'
               --exclude='/data'
               --exclude='/custom_apps'
+              --exclude='/.php-ext-cache'
               /usr/src/nextcloud/ /var/www/html/;
               echo "Done!"
           volumeMounts:
@@ -137,7 +138,53 @@ spec:
               value: "{{ .Values.environment.PHP_UPLOAD_LIMIT }}"
             - name: APACHE_BODY_LIMIT
               value: "{{ .Values.environment.APACHE_BODY_LIMIT }}"
-          command: ["apache2-foreground"]
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              ABI="$(php -r 'echo ZEND_MODULE_API_NO;')-$(uname -m)"
+              CACHE_DIR="/var/www/html/.php-ext-cache/${ABI}"
+              EXT_DIR="$(php -r 'echo ini_get("extension_dir");')"
+
+              load_from_cache() {
+                [ -f "${CACHE_DIR}/smbclient.so" ] && [ -f "${CACHE_DIR}/inotify.so" ] || return 1
+                if ls "${CACHE_DIR}"/debs/*.deb >/dev/null 2>&1; then
+                  dpkg -i "${CACHE_DIR}"/debs/*.deb >/dev/null 2>&1 || return 1
+                fi
+                cp "${CACHE_DIR}/smbclient.so" "${CACHE_DIR}/inotify.so" "${EXT_DIR}/"
+                docker-php-ext-enable smbclient inotify >/dev/null
+                php -r 'exit((extension_loaded("smbclient") && extension_loaded("inotify")) ? 0 : 1);'
+              }
+
+              if load_from_cache; then
+                echo "Loaded cached smbclient and inotify PHP extensions (${ABI})."
+              else
+                echo "Building and caching smbclient and inotify PHP extensions (${ABI})..."
+                rm -rf "${CACHE_DIR}"
+                mkdir -p "${CACHE_DIR}/debs" /tmp/runtime-debs/partial
+                chmod 0700 /var/www/html/.php-ext-cache
+                apt-get update
+                SMB_RUNTIME_PKG="$(apt-cache depends libsmbclient-dev | awk '$1 == "Depends:" && $2 ~ /^libsmbclient/ {print $2; exit}')"
+                apt-get install -y --no-install-recommends \
+                  -o Dir::Cache::Archives="/tmp/runtime-debs" \
+                  -o APT::Keep-Downloaded-Packages=true \
+                  -o DPkg::Post-Invoke::="" \
+                  "${SMB_RUNTIME_PKG}"
+                if ls /tmp/runtime-debs/*.deb >/dev/null 2>&1; then
+                  cp /tmp/runtime-debs/*.deb "${CACHE_DIR}/debs/"
+                fi
+                apt-get install -y --no-install-recommends libsmbclient-dev gcc make autoconf libc-dev pkg-config
+                pecl install smbclient
+                pecl install inotify
+                docker-php-ext-enable smbclient inotify
+                cp "${EXT_DIR}/smbclient.so" "${EXT_DIR}/inotify.so" "${CACHE_DIR}/"
+                apt-mark manual "${SMB_RUNTIME_PKG}" >/dev/null 2>&1 || true
+                apt-get purge -y --auto-remove gcc make autoconf libc-dev pkg-config libsmbclient-dev
+                php -r 'exit((extension_loaded("smbclient") && extension_loaded("inotify")) ? 0 : 1);'
+                rm -rf /var/lib/apt/lists/* /tmp/pear /tmp/runtime-debs
+              fi
+
+              exec apache2-foreground
       volumes:
         - name: html-volume
           persistentVolumeClaim:

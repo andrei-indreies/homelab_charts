@@ -5,7 +5,7 @@
 replicaCount: 1
 
 image:
-  repository: ghcr.io/andrei-indreies/homelab_charts/nextcloud
+  repository: docker.io/library/nextcloud
   pullPolicy: IfNotPresent
   # Overrides the image tag whose default is the chart appVersion.
   tag: "35.0.4-apache"
