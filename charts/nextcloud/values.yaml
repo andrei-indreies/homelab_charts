@@ -5,10 +5,10 @@
 replicaCount: 1
 
 image:
-  repository: nextcloud
+  repository: ghcr.io/andrei-indreies/homelab_charts/nextcloud
   pullPolicy: IfNotPresent
   # Overrides the image tag whose default is the chart appVersion.
-  tag: "latest"
+  tag: "35.0.4-apache"
 
 imagePullSecrets: 
   - name: regcred
@@ -33,8 +33,26 @@ environment:
   POSTGRES_HOST: "pg-rw.postgres.svc.cluster.local"
   POSTGRES_PORT: ""
   REDIS_HOST: "redis"
+  PHP_MEMORY_LIMIT: 1024M
   PHP_UPLOAD_LIMIT: 512M
   APACHE_BODY_LIMIT: 1073741824
+
+tuning:
+  enabled: true
+  php:
+    opcacheMemoryConsumption: 256
+    opcacheInternedStringsBuffer: 32
+    opcacheMaxAcceleratedFiles: 20000
+    opcacheRevalidateFreq: 60
+    opcacheJit: "1255"
+    opcacheJitBufferSize: "128M"
+    apcShmSize: "128M"
+  apache:
+    startServers: 10
+    minSpareServers: 10
+    maxSpareServers: 25
+    maxRequestWorkers: 60
+    maxConnectionsPerChild: 2000
 
 serviceAccount:
   # Specifies whether a service account should be created

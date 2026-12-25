@@ -15,10 +15,13 @@ spec:
       {{- include "nextcloud-app.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      {{- with .Values.podAnnotations }}
       annotations:
+        {{- if .Values.tuning.enabled }}
+        checksum/tuning: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        {{- end }}
+        {{- with .Values.podAnnotations }}
         {{- toYaml . | nindent 8 }}
-      {{- end }}
+        {{- end }}
       labels:
         {{- include "nextcloud-app.selectorLabels" . | nindent 8 }}
     spec:
@@ -92,6 +95,16 @@ spec:
               mountPath: /var/www/html/config
             - name: data-volume
               mountPath: /var/www/html/data
+            {{- if .Values.tuning.enabled }}
+            - name: tuning-volume
+              mountPath: /usr/local/etc/php/conf.d/zz-tuning.ini
+              subPath: zz-tuning.ini
+              readOnly: true
+            - name: tuning-volume
+              mountPath: /etc/apache2/mods-available/mpm_prefork.conf
+              subPath: mpm_prefork.conf
+              readOnly: true
+            {{- end }}
           env:
             - name: PUID
               value: "{{ .Values.environment.PUID }}"
@@ -118,21 +131,13 @@ spec:
               value: "{{ .Values.environment.POSTGRES_PORT }}"
             - name: REDIS_HOST
               value: "{{ .Values.environment.REDIS_HOST }}"
+            - name: PHP_MEMORY_LIMIT
+              value: "{{ .Values.environment.PHP_MEMORY_LIMIT | default "1024M" }}"
             - name: PHP_UPLOAD_LIMIT
               value: "{{ .Values.environment.PHP_UPLOAD_LIMIT }}"
             - name: APACHE_BODY_LIMIT
               value: "{{ .Values.environment.APACHE_BODY_LIMIT }}"
-          command:
-            - /bin/sh
-            - -c
-            - |
-              apt update && \
-              apt -y install libsmbclient-dev libmagickwand-dev gcc make autoconf libc-dev pkg-config && \
-              pecl install smbclient && \
-              echo "extension=smbclient.so" > /usr/local/etc/php/conf.d/docker-php-ext-smbclient.ini && \
-              pecl install inotify && \
-              echo "extension=inotify.so" > /usr/local/etc/php/conf.d/docker-php-ext-inotify.ini && \
-              exec apache2-foreground
+          command: ["apache2-foreground"]
       volumes:
         - name: html-volume
           persistentVolumeClaim:
@@ -146,6 +151,11 @@ spec:
         - name: data-volume
           persistentVolumeClaim:
             claimName: nextcloud-data-pvc
+        {{- if .Values.tuning.enabled }}
+        - name: tuning-volume
+          configMap:
+            name: {{ include "nextcloud-app.fullname" . }}-tuning
+        {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

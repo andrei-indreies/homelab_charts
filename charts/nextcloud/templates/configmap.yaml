@@ -1,0 +1,29 @@
+{{- if .Values.tuning.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "nextcloud-app.fullname" . }}-tuning
+  labels:
+    {{- include "nextcloud-app.labels" . | nindent 4 }}
+data:
+  zz-tuning.ini: |
+    ; PHP OPcache, JIT & APCu tuning for Nextcloud + Memories
+    opcache.enable=1
+    opcache.enable_cli=1
+    opcache.memory_consumption={{ .Values.tuning.php.opcacheMemoryConsumption }}
+    opcache.interned_strings_buffer={{ .Values.tuning.php.opcacheInternedStringsBuffer }}
+    opcache.max_accelerated_files={{ .Values.tuning.php.opcacheMaxAcceleratedFiles }}
+    opcache.revalidate_freq={{ .Values.tuning.php.opcacheRevalidateFreq }}
+    opcache.save_comments=1
+    opcache.jit={{ .Values.tuning.php.opcacheJit }}
+    opcache.jit_buffer_size={{ .Values.tuning.php.opcacheJitBufferSize }}
+    apc.shm_size={{ .Values.tuning.php.apcShmSize }}
+  mpm_prefork.conf: |
+    <IfModule mpm_prefork_module>
+        StartServers             {{ .Values.tuning.apache.startServers }}
+        MinSpareServers          {{ .Values.tuning.apache.minSpareServers }}
+        MaxSpareServers          {{ .Values.tuning.apache.maxSpareServers }}
+        MaxRequestWorkers        {{ .Values.tuning.apache.maxRequestWorkers }}
+        MaxConnectionsPerChild   {{ .Values.tuning.apache.maxConnectionsPerChild }}
+    </IfModule>
+{{- end }}

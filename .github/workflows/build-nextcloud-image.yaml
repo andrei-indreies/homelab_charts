@@ -1,0 +1,111 @@
+name: Build and Push Nextcloud Image
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "docker/nextcloud/**"
+      - ".github/workflows/build-nextcloud-image.yaml"
+  schedule:
+    # Check every 6 hours for new upstream Nextcloud *-apache releases so GHCR stays ahead of n8n bumps
+    - cron: "15 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      nextcloud_tag:
+        description: "Upstream docker.io/library/nextcloud tag to build (e.g. 35.0.4-apache)"
+        required: false
+        default: ""
+        type: string
+      force_rebuild:
+        description: "Rebuild even if tag already exists on GHCR"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build_nextcloud:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve target Nextcloud tag
+        id: resolve
+        env:
+          INPUT_TAG: ${{ inputs.nextcloud_tag }}
+          FORCE_REBUILD: ${{ inputs.force_rebuild }}
+          EVENT_NAME: ${{ github.event_name }}
+          GHCR_REPO: ${{ github.repository }}/nextcloud
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_USER: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          DEFAULT_TAG=$(sed -n 's/^ARG NEXTCLOUD_TAG=//p' docker/nextcloud/Dockerfile | head -n1)
+
+          if [ -n "${INPUT_TAG}" ]; then
+            TARGET_TAG="${INPUT_TAG}"
+          elif [ "${EVENT_NAME}" = "schedule" ]; then
+            # Fetch latest stable Nextcloud release from GitHub API (e.g. v35.0.5 -> 35.0.5-apache)
+            LATEST_VER=$(curl -fsSL "https://api.github.com/repos/nextcloud/server/releases/latest" \
+              | python3 -c 'import json,sys; print(json.load(sys.stdin)["tag_name"].lstrip("v"))')
+            CANDIDATE="${LATEST_VER}-apache"
+            if curl -fsSL "https://hub.docker.com/v2/repositories/library/nextcloud/tags/${CANDIDATE}" >/dev/null 2>&1; then
+              TARGET_TAG="${CANDIDATE}"
+            else
+              echo "Upstream Docker Hub tag ${CANDIDATE} not published yet; skipping scheduled build."
+              echo "should_build=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          else
+            TARGET_TAG="${DEFAULT_TAG}"
+          fi
+
+          echo "target_tag=${TARGET_TAG}" >> "$GITHUB_OUTPUT"
+
+          if [ "${EVENT_NAME}" = "schedule" ] && [ "${FORCE_REBUILD}" != "true" ]; then
+            GHCR_LOWER=$(printf '%s' "${GHCR_REPO}" | tr '[:upper:]' '[:lower:]')
+            TOKEN=$(curl -fsSL -u "${GHCR_USER}:${GHCR_TOKEN}" \
+              "https://ghcr.io/token?scope=repository:${GHCR_LOWER}:pull" \
+              | python3 -c 'import json,sys; print(json.load(sys.stdin).get("token",""))' || true)
+            if [ -n "${TOKEN}" ] && curl -fsSL -H "Authorization: Bearer ${TOKEN}" \
+              -H "Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json" \
+              "https://ghcr.io/v2/${GHCR_LOWER}/manifests/${TARGET_TAG}" >/dev/null 2>&1; then
+              echo "Image ghcr.io/${GHCR_LOWER}:${TARGET_TAG} already exists; skipping."
+              echo "should_build=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+
+          echo "should_build=true" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        if: steps.resolve.outputs.should_build == 'true'
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        if: steps.resolve.outputs.should_build == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push Nextcloud image
+        if: steps.resolve.outputs.should_build == 'true'
+        env:
+          TARGET_TAG: ${{ steps.resolve.outputs.target_tag }}
+          REPO_LOWER: ${{ github.repository }}
+        run: |
+          IMAGE="ghcr.io/$(printf '%s' "${REPO_LOWER}" | tr '[:upper:]' '[:lower:]')/nextcloud"
+          docker buildx build \
+            --platform linux/amd64 \
+            --build-arg "NEXTCLOUD_TAG=${TARGET_TAG}" \
+            -t "${IMAGE}:${TARGET_TAG}" \
+            -t "${IMAGE}:latest" \
+            --push \
+            ./docker/nextcloud
