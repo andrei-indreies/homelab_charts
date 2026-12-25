@@ -7,6 +7,10 @@ metadata:
 spec:
   headers:
     contentSecurityPolicy: "upgrade-insecure-requests"
+    stsSeconds: 31536000
+    stsIncludeSubdomains: true
+    stsPreload: true
+    forceSTSHeader: true
 ---
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
