@@ -1638,6 +1638,16 @@ entries:
   keycloak:
   - apiVersion: v2
     appVersion: 1.16.0
+    created: "2026-12-27T18:18:59.725074223Z"
+    description: A Helm chart for Kubernetes
+    digest: 22dc16ecb8b1bb75147cf7675cd431fbdb482a558532454b4e7e0af595b90581
+    name: keycloak
+    type: application
+    urls:
+    - https://github.com/andrei-indreies/homelab_charts/releases/download/keycloak-0.3.0/keycloak-0.3.0.tgz
+    version: 0.3.0
+  - apiVersion: v2
+    appVersion: 1.16.0
     created: "2026-12-12T14:51:01.924218509Z"
     description: A Helm chart for Kubernetes
     digest: a561f77b8e8c2c793f6a856e28f7002d34de0b2dc03907e579f8456c35416477
@@ -2665,4 +2675,4 @@ entries:
     urls:
     - https://github.com/andrei-indreies/homelab_charts/releases/download/wedding-app-0.1.0/wedding-app-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-25T18:24:11.590438294Z"
+generated: "2026-12-27T18:18:59.725508829Z"
