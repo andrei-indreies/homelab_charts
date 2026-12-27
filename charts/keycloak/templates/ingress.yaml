@@ -1,19 +1,103 @@
+{{- if and .Values.ingressRoute .Values.ingressRoute.rateLimit .Values.ingressRoute.rateLimit.enabled }}
+{{- $rl := .Values.ingressRoute.rateLimit }}
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: keycloak-ratelimit-login
+  namespace: {{ .Release.Namespace }}
+spec:
+  rateLimit:
+    average: {{ $rl.login.average }}
+    period: {{ $rl.login.period | quote }}
+    burst: {{ $rl.login.burst }}
+    {{- if gt (int ($rl.ipStrategyDepth | default 0)) 0 }}
+    sourceCriterion:
+      ipStrategy:
+        depth: {{ $rl.ipStrategyDepth }}
+    {{- end }}
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: keycloak-ratelimit-token
+  namespace: {{ .Release.Namespace }}
+spec:
+  rateLimit:
+    average: {{ $rl.token.average }}
+    period: {{ $rl.token.period | quote }}
+    burst: {{ $rl.token.burst }}
+    {{- if gt (int ($rl.ipStrategyDepth | default 0)) 0 }}
+    sourceCriterion:
+      ipStrategy:
+        depth: {{ $rl.ipStrategyDepth }}
+    {{- end }}
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: keycloak-ratelimit-general
+  namespace: {{ .Release.Namespace }}
+spec:
+  rateLimit:
+    average: {{ $rl.general.average }}
+    period: {{ $rl.general.period | quote }}
+    burst: {{ $rl.general.burst }}
+    {{- if gt (int ($rl.ipStrategyDepth | default 0)) 0 }}
+    sourceCriterion:
+      ipStrategy:
+        depth: {{ $rl.ipStrategyDepth }}
+    {{- end }}
+{{- end }}
+---
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
   name: keycloak
-  namespace: main
+  namespace: {{ .Release.Namespace }}
 spec:
   entryPoints:
     - websecure
   routes:
-    - match: Host(`keycloak.drewspace.ro`)
+    {{- if and .Values.ingressRoute .Values.ingressRoute.rateLimit .Values.ingressRoute.rateLimit.enabled }}
+    - match: Host(`{{ .Values.keycloak.hostname }}`) && PathRegexp(`^(/auth)?/realms/[^/]+/login-actions/`)
       kind: Rule
-      services:                       # [8]
-      - kind: Service
-        name: keycloak-http
-        namespace: main
-        port: 80
-        passHostHeader: true
+      priority: 100
+      middlewares:
+        - name: keycloak-ratelimit-login
+          namespace: {{ .Release.Namespace }}
+      services:
+        - kind: Service
+          name: keycloak-http
+          namespace: {{ .Release.Namespace }}
+          port: 80
+          passHostHeader: true
+    - match: Host(`{{ .Values.keycloak.hostname }}`) && PathRegexp(`^(/auth)?/realms/[^/]+/protocol/openid-connect/token$`)
+      kind: Rule
+      priority: 90
+      middlewares:
+        - name: keycloak-ratelimit-token
+          namespace: {{ .Release.Namespace }}
+      services:
+        - kind: Service
+          name: keycloak-http
+          namespace: {{ .Release.Namespace }}
+          port: 80
+          passHostHeader: true
+    {{- end }}
+    - match: Host(`{{ .Values.keycloak.hostname }}`)
+      kind: Rule
+      priority: 10
+      {{- if and .Values.ingressRoute .Values.ingressRoute.rateLimit .Values.ingressRoute.rateLimit.enabled }}
+      middlewares:
+        - name: keycloak-ratelimit-general
+          namespace: {{ .Release.Namespace }}
+      {{- end }}
+      services:
+        - kind: Service
+          name: keycloak-http
+          namespace: {{ .Release.Namespace }}
+          port: 80
+          passHostHeader: true
   tls:
     certResolver: letsencrypt

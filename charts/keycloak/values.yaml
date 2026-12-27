@@ -214,3 +214,22 @@ keycloak:
   admin-password: ""
   metrics: 'true'
   healthcheck: 'true'
+
+ingressRoute:
+  rateLimit:
+    enabled: true
+    # Set sourceCriterion.ipStrategy.depth > 0 only when Traefik sits behind a trusted proxy
+    # (e.g. 1 behind Cloudflare/Nginx/OPNsense HAProxy). Leaving depth at 0 uses RemoteAddr.
+    ipStrategyDepth: 0
+    login:
+      average: 10
+      period: 1m
+      burst: 15
+    token:
+      average: 30
+      period: 1m
+      burst: 60
+    general:
+      average: 100
+      period: 1m
+      burst: 150
